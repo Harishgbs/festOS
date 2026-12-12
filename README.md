@@ -42,8 +42,8 @@ For full PostgreSQL integration tests in `apps/api`, set `TEST_DATABASE_URL` to 
 
 - **Neon PostgreSQL**: Provision database and set `DATABASE_URL` in Render.
 - **Render (`apps/api`)**:
-  - Build command: `npm install && npm run build --workspace=@festos/shared && npm run prisma:generate --workspace=@festos/api && npm run build --workspace=@festos/api`
-  - Start command: `npm run prisma:migrate --workspace=@festos/api && npm run start --workspace=@festos/api`
+  - Build command: `npm ci --include=dev && npm run build --workspace=@festos/shared && npm run prisma:generate --workspace=@festos/api && npm run build --workspace=@festos/api && npm run prisma:migrate --workspace=@festos/api`
+  - Start command: `npm run start --workspace=@festos/api`
   - Env vars: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (comma-separated allowed origins including your Vercel domain).
 - **Vercel (`apps/web`)**:
   - Root directory: `apps/web` (or monorepo install from root)

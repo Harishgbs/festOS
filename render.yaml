@@ -3,8 +3,8 @@ services:
     name: festos-api
     runtime: node
     plan: free
-    buildCommand: npm ci --include=dev && npm run build --workspace=@festos/shared && npm run prisma:generate --workspace=@festos/api && npm run build --workspace=@festos/api
-    startCommand: npm run prisma:migrate --workspace=@festos/api && npm run start --workspace=@festos/api
+    buildCommand: npm ci --include=dev && npm run build --workspace=@festos/shared && npm run prisma:generate --workspace=@festos/api && npm run build --workspace=@festos/api && npm run prisma:migrate --workspace=@festos/api
+    startCommand: npm run start --workspace=@festos/api
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
