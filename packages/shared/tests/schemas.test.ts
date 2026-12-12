@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkInSchema,
   createEventSchema,
+  evaluateEventReadiness,
   listEventsQuerySchema,
   registerUserSchema,
   updateEventSchema,
@@ -113,5 +114,59 @@ describe('@festos/shared schemas', () => {
       endsAt: '2026-12-16T09:00:00Z',
     });
     expect(result.success).toBe(false);
+  });
+
+  it('flags out-of-bounds sessions and missing venue in evaluateEventReadiness', () => {
+    const report = evaluateEventReadiness({
+      title: 'Campus Hack',
+      summary: 'Build event tech in 24 hours.',
+      description: 'Full campus hackathon with workshops, mentoring, and demos.',
+      format: 'IN_PERSON',
+      venueName: '',
+      city: '',
+      startsAt: '2026-12-18T09:00:00Z',
+      endsAt: '2026-12-19T09:00:00Z',
+      sessions: [
+        {
+          title: 'Late Pitch',
+          startsAt: '2026-12-19T08:00:00Z',
+          endsAt: '2026-12-19T12:00:00Z',
+        },
+      ],
+    });
+
+    expect(report.ready).toBe(false);
+    expect(report.blockers.map((b) => b.id)).toContain('location');
+    expect(report.blockers.map((b) => b.id)).toContain('sessions');
+  });
+
+  it('marks complete event with valid sessions as ready', () => {
+    const report = evaluateEventReadiness(
+      {
+        title: 'Sarvagnya TechFest',
+        summary: 'Annual college festival and engineering showcase.',
+        description: 'Competitions, workshops, and live project demos for students.',
+        format: 'IN_PERSON',
+        venueName: 'Main Auditorium',
+        city: 'Bengaluru',
+        address: 'MG Road, Bengaluru',
+        startsAt: '2026-12-18T09:00:00Z',
+        endsAt: '2026-12-18T18:00:00Z',
+        registrationDeadline: '2026-12-17T23:59:00Z',
+        capacity: 200,
+        sessions: [
+          {
+            title: 'Opening Keynote',
+            startsAt: '2026-12-18T09:30:00Z',
+            endsAt: '2026-12-18T10:30:00Z',
+          },
+        ],
+      },
+      new Date('2026-12-12T10:00:00Z'),
+    );
+
+    expect(report.ready).toBe(true);
+    expect(report.blockers).toHaveLength(0);
+    expect(report.warnings).toHaveLength(0);
   });
 });
