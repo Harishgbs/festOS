@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventType {
+  COLLEGE_FEST
+  HACKATHON
+  CONFERENCE
+  COMMUNITY
+  WORKSHOP
+  OTHER
+}
+
+enum EventFormat {
+  IN_PERSON
+  ONLINE
+  HYBRID
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+  ATTENDED
+}
+
+enum CheckInMethod {
+  QR_SCAN
+  MANUAL_CODE
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  passwordHash     String
+  name             String
+  organizationName String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organizedEvents   Event[]
+  registrations     Registration[]
+  checkInsPerformed CheckIn[]
+
+  @@index([email])
+}
+
+model Event {
+  id                   String      @id @default(uuid())
+  slug                 String      @unique
+  organizerId          String
+  title                String
+  summary              String
+  description          String
+  eventType            EventType
+  format               EventFormat
+  status               EventStatus @default(DRAFT)
+  venueName            String?
+  city                 String?
+  address              String?
+  meetingUrl           String?
+  startsAt             DateTime
+  endsAt               DateTime
+  registrationDeadline DateTime?
+  capacity             Int?
+  bannerUrl            String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  organizer     User           @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  sessions      EventSession[]
+  registrations Registration[]
+
+  @@index([status, startsAt])
+  @@index([eventType, status])
+  @@index([organizerId])
+}
+
+model EventSession {
+  id            String   @id @default(uuid())
+  eventId       String
+  title         String
+  description   String?
+  location      String?
+  speakerOrHost String?
+  startsAt      DateTime
+  endsAt        DateTime
+  createdAt     DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, startsAt])
+}
+
+model Registration {
+  id           String             @id @default(uuid())
+  eventId      String
+  userId       String
+  ticketCode   String             @unique
+  status       RegistrationStatus @default(CONFIRMED)
+  attendeeNote String?
+  registeredAt DateTime           @default(now())
+  cancelledAt  DateTime?
+  checkedInAt  DateTime?
+
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkIn CheckIn?
+
+  @@unique([eventId, userId])
+  @@index([eventId, status])
+  @@index([userId, status])
+}
+
+model CheckIn {
+  id             String        @id @default(uuid())
+  registrationId String        @unique
+  checkedInById  String
+  method         CheckInMethod
+  checkedInAt    DateTime      @default(now())
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  checkedInBy  User         @relation(fields: [checkedInById], references: [id], onDelete: Cascade)
+}

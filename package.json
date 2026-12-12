@@ -1,0 +1,17 @@
+{
+  "name": "festos",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@festos/api & npm run dev --workspace=@festos/web",
+    "dev:api": "npm run dev --workspace=@festos/api",
+    "dev:web": "npm run dev --workspace=@festos/web",
+    "build": "npm run build --workspace=@festos/shared && npm run build --workspace=@festos/api && npm run build --workspace=@festos/web",
+    "typecheck": "npm run typecheck --workspace=@festos/shared && npm run typecheck --workspace=@festos/api && npm run typecheck --workspace=@festos/web",
+    "test": "npm run test --workspace=@festos/shared && npm run test --workspace=@festos/api && npm run test --workspace=@festos/web"
+  }
+}

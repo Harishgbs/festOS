@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: festos-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build --workspace=@festos/shared && npm run prisma:generate --workspace=@festos/api && npm run build --workspace=@festos/api
+    startCommand: npm run prisma:migrate --workspace=@festos/api && npm run start --workspace=@festos/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
